@@ -255,7 +255,8 @@ public class WaystonesCommand {
 
             for (GameProfile profile : profiles) {
                 WaystoneRecord record = new WaystoneRecord(profile.id(), profile.name(), NameGenerator.generateName(),
-                        pos.immutable(), level.dimension(), new WaystoneRecord.AccessSettings(true, false, ""), Items.PLAYER_HEAD);
+                        pos.immutable(), level.dimension(), new WaystoneRecord.AccessSettings(true, false, ""),
+                        Items.PLAYER_HEAD);
                 String hash = record.getHash();
                 WaystoneStorage.getServerState(ctx.getSource().getServer()).waystones.put(hash, record);
 
