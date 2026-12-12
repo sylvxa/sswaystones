@@ -9,7 +9,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.*;
 import lol.sylvie.sswaystones.Waystones;
 import lol.sylvie.sswaystones.util.NameGenerator;
-import me.lucko.fabric.api.permissions.v0.Permissions;
+import lol.sylvie.sswaystones.util.WaystonePermissions;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
@@ -86,7 +86,7 @@ public class WaystoneStorage extends SavedData {
 
     // Create a waystone
     public WaystoneRecord createWaystone(BlockPos pos, Level world, ServerPlayer player) {
-        if (!Permissions.check(player, "sswaystones.create.place", true)) {
+        if (!WaystonePermissions.checkOrLevel(player, WaystonePermissions.CREATE_PLACE, PermissionLevel.ALL)) {
             player.sendSystemMessage(
                     Component.translatable("error.sswaystones.no_create_permission").withStyle(ChatFormatting.RED));
             return null;
@@ -96,8 +96,8 @@ public class WaystoneStorage extends SavedData {
         int waystoneCount = (int) waystones.values().stream()
                 .filter(w -> w.getOwnerUUID().equals(player.getUUID()) && !w.getAccessSettings().isServerOwned())
                 .count();
-        if (waystoneLimit != 0 && waystoneCount >= waystoneLimit
-                && !Permissions.check(player, "sswaystones.manager.bypass_limit", PermissionLevel.ADMINS)) {
+        if (waystoneLimit != 0 && waystoneCount >= waystoneLimit && !WaystonePermissions.checkOrLevel(player,
+                WaystonePermissions.MANAGER_NO_LIMIT, PermissionLevel.ADMINS)) {
             player.sendSystemMessage(
                     Component.translatable("error.sswaystones.reached_limit").withStyle(ChatFormatting.RED));
             return null;

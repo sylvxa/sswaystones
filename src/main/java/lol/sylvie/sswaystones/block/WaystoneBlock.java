@@ -10,7 +10,7 @@ import lol.sylvie.sswaystones.storage.PlayerData;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
 import lol.sylvie.sswaystones.util.HashUtil;
-import me.lucko.fabric.api.permissions.v0.Permissions;
+import lol.sylvie.sswaystones.util.WaystonePermissions;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -71,7 +71,7 @@ public class WaystoneBlock extends BaseEntityBlock implements PolymerBlock {
         return 1200;
     }
 
-    private static WaystoneRecord createWaystone(BlockPos pos, Level world, ServerPlayer player) {
+    public static WaystoneRecord createWaystone(BlockPos pos, Level world, ServerPlayer player) {
         assert world.getServer() != null;
         WaystoneStorage storage = WaystoneStorage.getServerState(world.getServer());
         return storage.createWaystone(pos, world, player);
@@ -113,7 +113,8 @@ public class WaystoneBlock extends BaseEntityBlock implements PolymerBlock {
     @Override
     protected float getDestroyProgress(BlockState state, Player player, BlockGetter world, BlockPos pos) {
         WaystoneRecord record = getWaystone(pos, (ServerLevel) world);
-        if (record == null || Permissions.check(player, "sswaystones.create.server", PermissionLevel.ADMINS)) {
+        if (record == null || WaystonePermissions.checkOrLevel(player, WaystonePermissions.CREATE_SERVER,
+                PermissionLevel.ADMINS)) {
             return super.getDestroyProgress(state, player, world, pos);
         }
 

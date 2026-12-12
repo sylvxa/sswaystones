@@ -1,10 +1,10 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version '1.17-SNAPSHOT'
+	id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT'
 	id 'maven-publish'
 	id "com.diffplug.spotless" version "7.0.0.BETA1"
 }
 
-version = project.mod_version
+version = project.mod_version + "+mc" + project.minecraft_version
 group = project.maven_group
 
 base {
@@ -41,8 +41,6 @@ dependencies {
 	implementation include("xyz.nucleoid:server-translations-api:${project.server_translations_version}")
 
 	compileOnly("org.geysermc.floodgate:api:${project.floodgate_version}")
-
-	include(implementation("me.lucko:fabric-permissions-api:${project.fabric_permissions_version}"))
 }
 
 processResources {

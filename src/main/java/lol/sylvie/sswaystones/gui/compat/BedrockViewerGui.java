@@ -10,8 +10,9 @@ import lol.sylvie.sswaystones.storage.PlayerData;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
 import lol.sylvie.sswaystones.util.NameGenerator;
-import me.lucko.fabric.api.permissions.v0.Permissions;
+import lol.sylvie.sswaystones.util.WaystonePermissions;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.scores.PlayerTeam;
 import org.geysermc.cumulus.component.ButtonComponent;
 import org.geysermc.cumulus.form.CustomForm;
@@ -21,7 +22,7 @@ import org.geysermc.cumulus.util.FormImage;
 import org.jetbrains.annotations.Nullable;
 
 public class BedrockViewerGui {
-    private static final String AVATAR_API = "https://api.tydiumcraft.net/v1/players/skin?uuid=%s&type=avatar";
+    private static final String AVATAR_API = "https://headshot.skin/portrait/%s";
 
     public static void openGui(ServerPlayer player, @Nullable WaystoneRecord waystone, Consumer<Form> sendForm) {
         SimpleForm form = BedrockViewerGui.getViewerForm(player, waystone, sendForm);
@@ -119,17 +120,20 @@ public class BedrockViewerGui {
         WaystoneRecord.AccessSettings accessSettings = waystone.getAccessSettings();
         builder.input("Waystone Name", NameGenerator.generateName(), waystone.getWaystoneName());
 
-        boolean globalAvailable = Permissions.check(player, "sswaystones.create.global", true);
+        boolean globalAvailable = WaystonePermissions.checkOrLevel(player, WaystonePermissions.CREATE_GLOBAL,
+                PermissionLevel.ALL);
         if (globalAvailable) {
             builder.toggle("Global", accessSettings.isGlobal());
         }
 
-        boolean teamAvailable = player.getTeam() != null && Permissions.check(player, "sswaystones.create.team", true);
+        boolean teamAvailable = player.getTeam() != null
+                && WaystonePermissions.checkOrLevel(player, WaystonePermissions.CREATE_TEAM, PermissionLevel.ALL);
         if (teamAvailable) {
             builder.toggle("Team", accessSettings.hasTeam());
         }
 
-        boolean serverAvailable = Permissions.check(player, "sswaystones.create.server", 4);
+        boolean serverAvailable = WaystonePermissions.checkOrLevel(player, WaystonePermissions.CREATE_SERVER,
+                PermissionLevel.ADMINS);
         if (serverAvailable) {
             builder.toggle("Server-Owned", accessSettings.isServerOwned());
         }
